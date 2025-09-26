@@ -9,15 +9,7 @@ import urllib.parse
 
 
 def analyze_url(url):
-    """
-    Analyzes a URL for potential phishing indicators.
-
-    Args:
-        url (str): The URL to analyze.
-
-    Returns:
-        dict: A dictionary containing analysis results.
-    """
+  
 
     analysis = {}
 
@@ -55,20 +47,20 @@ def analyze_url(url):
         # 3. Website Content Analysis
         try:
             response = requests.get(url, timeout=5)
-            response.raise_for_status()  # Raise HTTPError for bad responses (4xx or 5xx)
+            response.raise_for_status()  
             analysis['status_code'] = response.status_code
 
             soup = BeautifulSoup(response.content, 'html.parser')
 
-            # Check for presence of login forms
+           s
             analysis['login_form'] = bool(soup.find('form', {'action': re.compile(r'login|signin', re.IGNORECASE)}))
 
-            # Check for requests to external domains (especially for sensitive data)
+            
             external_links = [link.get('href') for link in soup.find_all('a', href=True) if urllib.parse.urlparse(link.get('href')).netloc != analysis['domain']]
             analysis['external_links'] = external_links
             analysis['external_sensitive_data'] = any(re.search(r"login|signin|password|account|bank", link, re.IGNORECASE) for link in external_links)
 
-            # Check for obfuscated JavaScript (often used to hide malicious code)
+          
             script_tags = soup.find_all('script')
             analysis['obfuscated_js'] = any(len(script.text) > 500 and len(set(script.text)) < len(script.text) * 0.7 for script in script_tags if script.text) #Heuristic: Long script with low character diversity
 
@@ -80,12 +72,12 @@ def analyze_url(url):
             analysis['external_sensitive_data'] = False
             analysis['obfuscated_js'] = False
 
-        # 4. Security Features
+      
         try:
-            # Check for HTTPS
+            
             analysis['https'] = parsed_url.scheme == 'https'
 
-            # Check for SSL certificate validity
+            
             if analysis['https']:
                 context = ssl.create_default_context()
                 with socket.create_connection((analysis['domain'], 443), timeout=5) as sock:
@@ -106,18 +98,13 @@ def analyze_url(url):
 
     except Exception as e:
         analysis['error'] = str(e)
-        return analysis  # Return even if a major error occurs
+        return analysis 
 
     return analysis
 
 
 def print_analysis(analysis):
-    """
-    Prints the analysis results in a user-friendly format.
-
-    Args:
-        analysis (dict): The analysis dictionary returned by analyze_url().
-    """
+  
 
     print("\n--- Phishing Website Analysis ---")
     if 'error' in analysis:
@@ -156,9 +143,9 @@ def print_analysis(analysis):
         if analysis['ssl_valid']:
             print(f"SSL Certificate Expiry: {analysis['ssl_expiry']}")
         else:
-            print(f"SSL Error: {analysis.get('ssl_error', 'No specific error')}") # Use .get() to avoid KeyError
+            print(f"SSL Error: {analysis.get('ssl_error', 'No specific error')}") 
     else:
-        print(f"SSL Error: {analysis.get('ssl_error', 'No specific error')}") # Use .get() to avoid KeyError
+        print(f"SSL Error: {analysis.get('ssl_error', 'No specific error')}") 
 
 
 def main():
@@ -172,3 +159,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
